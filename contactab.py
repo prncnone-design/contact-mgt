@@ -154,7 +154,8 @@ def open_contact_manager(demo=False):
     # ================= LEFT SIDE (FORM & TABLE) =================
     left_frame = tk.Frame(main_container, bg=BG_COLOR)
     left_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
-    left_frame.grid_rowconfigure(0, weight=1)
+    left_frame.grid_rowconfigure(0, weight=0)
+    left_frame.grid_rowconfigure(1, weight=1)
     left_frame.grid_columnconfigure(0, weight=1)
 
     # ================= FORM CARD =================
@@ -164,10 +165,9 @@ def open_contact_manager(demo=False):
         bd=0,
         relief=tk.FLAT
     )
-    form_card.grid(row=0, column=0, sticky="nsew", pady=(0, 12))
+    form_card.grid(row=0, column=0, sticky="ew", pady=(0, 12))
 
     # Configure form card grid
-    form_card.grid_rowconfigure(100, weight=1)  # Add weight to last row for expansion
     for c in range(0, 10):
         if c % 2 == 0:
             form_card.grid_columnconfigure(c, weight=0, minsize=100)
@@ -394,12 +394,6 @@ def open_contact_manager(demo=False):
     scrollbar_y.pack(side=tk.RIGHT, fill=tk.Y)
 
     contact_tree.bind("<<TreeviewSelect>>", on_tree_select)
-    
-    def show_contacts_panel():
-        if not table_card.winfo_ismapped():
-            table_card.pack(fill=tk.BOTH, expand=True)
-        load_contacts()
-    
     contact_tree.bind("<Double-1>", lambda e: show_report())
 
     # ================= RIGHT BUTTON PANEL =================
@@ -440,7 +434,7 @@ def open_contact_manager(demo=False):
         return btn
 
     create_btn("Add New", PRIMARY, add_c)
-    create_btn("Display", SECONDARY, show_contacts_panel)
+    create_btn("Display", SECONDARY, load_contacts)
     create_btn("Search", PRIMARY, search_c)
     create_btn("Update", SUCCESS, update_c)
     create_btn("Delete", DANGER, delete_c)
@@ -450,6 +444,9 @@ def open_contact_manager(demo=False):
     # Report area
     report_frame = tk.Frame(right_panel, bg=CARD_COLOR, relief=tk.SUNKEN, bd=1)
     report_frame.pack(fill=tk.BOTH, expand=True, padx=8, pady=(8, 12))
+
+    # Auto-load contacts on startup
+    load_contacts()
 
     # Demo automation
     if demo:
@@ -488,7 +485,7 @@ def open_contact_manager(demo=False):
                 lf.write(msg)
 
         def demo_display():
-            show_contacts_panel()
+            load_contacts()
             msg = "Demo: displayed contacts\n"
             print(msg.strip())
             with open(os.path.join(BASE_DIR, "demo_log.txt"), "a") as lf:
